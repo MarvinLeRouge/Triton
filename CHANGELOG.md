@@ -164,6 +164,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Scan staged changes for secrets with gitleaks (CI-006)
 
+- Bump astral-sh/setup-uv
+
+- Bump the minor-and-patch group across 1 directory with 3 updates
+
+- Bump the minor-and-patch group across 1 directory with 11 updates
+
 
 ## [0.6.0] - 2026-08-13
 
