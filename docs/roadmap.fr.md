@@ -32,6 +32,7 @@
 - [x] CHORE-005 - Terminer l'alignement sur Node 26 (engines, @tsconfig/node26, docs d'architecture)
 - [x] CI-001 - Lancer la CI sur la PR du bot changelog pour que son auto-merge aboutisse
 - [x] CI-002 - Retirer `--passWithNoTests` de l'étape de test frontend de la CI
+- [x] FIX-003 - Corriger l'avis critique cross-spawn (GHSA-ghv9-86vm-4v8m, injection de commande sous Windows) dans le lockfile frontend : cross-spawn 7.0.6 -> 7.1.2, lockfile seulement, la porte d'audit de la CI allait faire échouer chaque PR
 
 ## Section 2 - Documentation
 
