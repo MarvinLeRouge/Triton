@@ -19,7 +19,7 @@
 
 ## 🚧 En cours
 
-- [ ] **Phase 7 - Finalisation & scénarios** : configuration, rejouabilité, audit sécurité OWASP, passe design, déploiement de démo local/distant, documentation des choix de conception
+- [ ] **Phase 7 - Finalisation & scénarios** : découpée en tâches dans la Section 4
 
 ## Section 1 - Maintenance
 
@@ -47,3 +47,27 @@
 - [x] CI-004 - Exclure le projet lui-même de l'export pip-audit (--no-emit-project)
 - [x] CI-005 - Relever le seuil de couverture de 80 % à 85 % (seuils et docs)
 - [x] CI-006 - Analyser les modifications indexées avec gitleaks dans le hook pre-commit
+
+## Section 4 - Phase 7 : finalisation et scénarios
+
+### 7a - Configuration et rejouabilité
+
+- [x] DOCS-003 - Découper la Phase 7 en tâches
+- [ ] FEAT-001 - Scénario configurable : paramètres validés (grille, nombre de drones, limite de tours, vitesses, portées, intervalle de synchronisation, cadence) envoyés à l'ouverture de la partie, valeurs par défaut inchangées, formulaire de réglages dans le frontend
+- [ ] FEAT-002 - Rejeu par graine : une graine pilote tous les tirages aléatoires d'une partie, graine et scénario envoyés au client et affichés, bouton "Rejouer", test de déterminisme
+
+### 7b - Sécurité
+
+- [ ] CHORE-006 - Audit OWASP Top 10 de l'API et du WebSocket (validation des entrées, limites de ressources, en-têtes), constats transformés en tâches FIX
+
+### 7c - Design
+
+- [ ] FEAT-003 - Passe design du frontend (mise en page, légende, lisibilité de la carte de probabilité et des entités)
+
+### 7d - Déploiement de démo
+
+- [ ] CHORE-007 - Déploiement de la démo distante derrière Traefik (workflow de déploiement, fichiers d'environnement de production, doc d'exploitation)
+
+### 7e - Documentation
+
+- [ ] DOCS-004 - Document des choix de conception (modèle sonar, carte bayésienne, stratégies de recherche, coordination), lié depuis le README

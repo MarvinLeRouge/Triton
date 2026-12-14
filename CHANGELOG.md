@@ -58,6 +58,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Warn about the frontend env override and stale backend image
 
+- Split phase 7 into tasks (DOCS-003)
+
 
 ### Fixed
 
