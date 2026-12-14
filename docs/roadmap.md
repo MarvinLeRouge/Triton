@@ -55,7 +55,7 @@
 
 - [x] DOCS-003 - Split Phase 7 into tasks
 - [x] FEAT-001 - Configurable scenario: validated parameters (grid, drone count, turn limit, speeds, ranges, sync interval, step interval) sent when the game opens, defaults unchanged, settings form in the frontend
-- [ ] FEAT-002 - Replay from a seed: one seed drives every random draw of a game, seed and scenario sent to the client and shown, "Replay" button, determinism test
+- [x] FEAT-002 - Replay from a seed: one seed drives every random draw of a game, seed and scenario sent to the client and shown, "Replay" button, determinism test
 
 ### 7b - Security
 

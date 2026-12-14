@@ -10,6 +10,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Configure a game from websocket query parameters (FEAT-001)
 
+- Replay a game from its seed (FEAT-002)
+
 
 ### Documentation
 

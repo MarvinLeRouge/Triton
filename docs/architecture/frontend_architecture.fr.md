@@ -10,7 +10,7 @@ messages WebSocket.
 
 | Fichier | Responsabilité |
 |---|---|
-| `src/App.vue` | Composant racine : lance une partie avec le scénario choisi dans le formulaire |
+| `src/App.vue` | Composant racine : lance une partie avec le scénario choisi dans le formulaire, affiche sa graine et la rejoue |
 | `src/stores/game.ts` | Store Pinia : porte la connexion WebSocket (`connect`/`disconnect`), le `ConnectionStatus`, et le dernier état de jeu reçu |
 | `src/components/ScenarioForm.vue` | Réglages du scénario (valeurs par défaut et bornes de `api/scenario.py`), affiche les erreurs renvoyées par le backend |
 | `src/components/GameCanvas.vue` | Rend l'état de jeu courant sur un `<canvas>` dimensionné selon la grille de la partie |

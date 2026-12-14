@@ -266,3 +266,28 @@ describe('scenario', () => {
     expect(store.scenarioErrors).toEqual([])
   })
 })
+
+describe('replay scenario', () => {
+  it('keeps the scenario of the first frame for the whole game', async () => {
+    const store = useGameStore()
+    store.connect('ws://x.test/ws/game')
+    await vi.runAllTimersAsync()
+    const scenario = { drone_count: 2, seed: 7 }
+
+    WsMock.instance?.simulateMessage({ ...SAMPLE_STATE, scenario })
+    WsMock.instance?.simulateMessage({ ...SAMPLE_STATE, turn: 2 })
+
+    expect(store.scenario).toEqual(scenario)
+  })
+
+  it('forgets the previous scenario when a new game starts', async () => {
+    const store = useGameStore()
+    store.connect('ws://x.test/ws/game')
+    await vi.runAllTimersAsync()
+    WsMock.instance?.simulateMessage({ ...SAMPLE_STATE, scenario: { seed: 7 } })
+
+    store.connect('ws://x.test/ws/game')
+
+    expect(store.scenario).toBeNull()
+  })
+})
