@@ -2,7 +2,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useGameStore } from '../game'
+import { useGameStore, withScenario } from '../game'
 import type { GameState } from '../game'
 
 // ---------------------------------------------------------------------------
@@ -158,13 +158,36 @@ describe('disconnect()', () => {
     expect(store.status).toBe('disconnected')
   })
 
-  it('clears gameState on disconnect', async () => {
+  it('keeps the last game state after the socket closes', async () => {
     const store = useGameStore()
     store.connect('ws://localhost/ws/game')
     await vi.runAllTimersAsync()
     WsMock.instance!.simulateMessage(SAMPLE_STATE)
     store.disconnect()
+    expect(store.gameState).toEqual(SAMPLE_STATE)
+  })
+
+  it('clears the previous game state when a new game starts', async () => {
+    const store = useGameStore()
+    store.connect('ws://localhost/ws/game')
+    await vi.runAllTimersAsync()
+    WsMock.instance!.simulateMessage(SAMPLE_STATE)
+    store.connect('ws://localhost/ws/game')
     expect(store.gameState).toBeNull()
+  })
+
+  it('closes and silences the previous socket when a new game starts', async () => {
+    const store = useGameStore()
+    store.connect('ws://localhost/ws/game')
+    const first = WsMock.instance!
+    const closeSpy = vi.spyOn(first, 'close')
+    store.connect('ws://localhost/ws/game')
+    await vi.runAllTimersAsync()
+
+    expect(closeSpy).toHaveBeenCalledOnce()
+    first.simulateMessage(SAMPLE_STATE)
+    expect(store.gameState).toBeNull()
+    expect(store.status).toBe('connected')
   })
 })
 
@@ -196,5 +219,50 @@ describe('connect() without an explicit url', () => {
     jsdom.reconfigure({ url: 'https://triton.test/' })
     useGameStore().connect()
     expect(WsMock.instance?.url).toBe('wss://triton.test/ws/game')
+  })
+})
+
+describe('scenario', () => {
+  it('sends the scenario as query parameters', () => {
+    useGameStore().connect('ws://x.test/ws/game', { drone_count: 3, step_interval: 0.5 })
+    expect(WsMock.instance?.url).toBe('ws://x.test/ws/game?drone_count=3&step_interval=0.5')
+  })
+
+  it('appends to a url that already has a query string', () => {
+    expect(withScenario('ws://x.test/ws/game?a=1', { max_turns: 50 })).toBe(
+      'ws://x.test/ws/game?a=1&max_turns=50',
+    )
+  })
+
+  it('leaves the url unchanged without a scenario', () => {
+    expect(withScenario('ws://x.test/ws/game')).toBe('ws://x.test/ws/game')
+  })
+
+  it('keeps the error status and the details when the backend rejects the scenario', async () => {
+    const store = useGameStore()
+    store.connect('ws://x.test/ws/game', { drone_count: 99 })
+    await vi.runAllTimersAsync()
+    const details = [{ field: 'drone_count', message: 'Input should be less than or equal to 6' }]
+
+    WsMock.instance?.simulateMessage({ error: 'invalid_scenario', details })
+    WsMock.instance?.close()
+
+    expect(store.status).toBe('error')
+    expect(store.scenarioErrors).toEqual(details)
+    expect(store.gameState).toBeNull()
+  })
+
+  it('clears previous scenario errors on a new connection', async () => {
+    const store = useGameStore()
+    store.connect('ws://x.test/ws/game')
+    await vi.runAllTimersAsync()
+    WsMock.instance?.simulateMessage({
+      error: 'invalid_scenario',
+      details: [{ field: 'f', message: 'm' }],
+    })
+
+    store.connect('ws://x.test/ws/game')
+
+    expect(store.scenarioErrors).toEqual([])
   })
 })

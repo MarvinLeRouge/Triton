@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 import GameCanvas from '../GameCanvas.vue'
-import type { GameState } from '@/stores/game'
+import { type GameState, useGameStore } from '@/stores/game'
 
 class WsMock {
   static OPEN = 1
@@ -27,10 +27,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function mountCanvas() {
-  return mount(GameCanvas, {
-    global: { plugins: [createPinia()] },
-  })
+/** Mounts the canvas and starts a game, as the scenario form does in App.vue. */
+function mountCanvas({ connect = true } = {}) {
+  const pinia = createPinia()
+  const wrapper = mount(GameCanvas, { global: { plugins: [pinia] } })
+  if (connect) useGameStore(pinia).connect('ws://test/ws/game')
+  return wrapper
+}
+
+/** The canvas draws after the DOM update that follows a new game state. */
+async function flushRender() {
+  await nextTick()
+  await nextTick()
 }
 
 const DETECTION_GAME_STATE: GameState = {
@@ -61,8 +69,8 @@ describe('GameCanvas', () => {
     expect(wrapper.find('canvas').exists()).toBe(true)
   })
 
-  it('canvas has correct dimensions', () => {
-    const wrapper = mountCanvas()
+  it('canvas has the default 50x50 grid size before any game state', () => {
+    const wrapper = mountCanvas({ connect: false })
     const canvas = wrapper.find('canvas').element as HTMLCanvasElement
     expect(canvas.width).toBe(500)
     expect(canvas.height).toBe(500)
@@ -73,17 +81,44 @@ describe('GameCanvas', () => {
     expect(wrapper.find('.status').exists()).toBe(true)
   })
 
-  it('calls connect on mount', () => {
-    let connectUrl: string | undefined
+  it('does not open a game by itself', () => {
+    const constructed = vi.fn<() => void>()
     class TrackingConnectMock extends WsMock {
-      constructor(url: string) {
+      constructor() {
         super()
-        connectUrl = url
+        constructed()
       }
     }
     vi.stubGlobal('WebSocket', TrackingConnectMock)
-    mountCanvas()
-    expect(connectUrl).toBeDefined()
+    mountCanvas({ connect: false })
+    expect(constructed).not.toHaveBeenCalled()
+  })
+
+  it('sizes the canvas to the grid of the game state', async () => {
+    class CapturingMock extends WsMock {
+      static instances: CapturingMock[] = []
+      constructor() {
+        super()
+        CapturingMock.instances.push(this)
+      }
+    }
+    CapturingMock.instances = []
+    vi.stubGlobal('WebSocket', CapturingMock)
+    const wrapper = mountCanvas()
+    const state = {
+      ...DETECTION_GAME_STATE,
+      probability_map: [
+        [0.1, 0.2, 0.3],
+        [0.4, 0.5, 0.6],
+      ],
+    }
+
+    CapturingMock.instances[0]?.onmessage?.({ data: JSON.stringify(state) })
+    await flushRender()
+
+    const canvas = wrapper.find('canvas').element as HTMLCanvasElement
+    expect(canvas.width).toBe(30)
+    expect(canvas.height).toBe(20)
   })
 
   it('calls disconnect on unmount', () => {
@@ -117,7 +152,7 @@ describe('GameCanvas', () => {
     const arcSpy = vi.spyOn(ctx, 'arc')
 
     CapturingMock.instances[0]?.onmessage?.({ data: JSON.stringify(DETECTION_GAME_STATE) })
-    await nextTick()
+    await flushRender()
 
     // fillRect: heatmap cells + BlueMothership marker; arc: drone circles + cones + detection ring
     expect(fillRectSpy).toHaveBeenCalled()
@@ -147,13 +182,13 @@ describe('GameCanvas', () => {
     })
 
     CapturingMock.instances[0]?.onmessage?.({ data: JSON.stringify(DETECTION_GAME_STATE) })
-    await nextTick()
+    await flushRender()
 
     // drone_idx 0 is in detection_events → its cone must use the orange flash color
     expect(fillStyles).toContain('rgba(255, 140, 0, 0.4)')
   })
 
-  it('skips drawing when the game state is cleared on disconnect', async () => {
+  it('keeps the last frame when the game ends', async () => {
     class CapturingMock extends WsMock {
       static instances: CapturingMock[] = []
       constructor() {
@@ -169,15 +204,15 @@ describe('GameCanvas', () => {
     const clearRectSpy = vi.spyOn(ctx, 'clearRect')
 
     CapturingMock.instances[0]?.onmessage?.({ data: JSON.stringify(DETECTION_GAME_STATE) })
-    await nextTick()
+    await flushRender()
     expect(clearRectSpy).toHaveBeenCalledTimes(1)
 
     CapturingMock.instances[0]?.close()
     await nextTick()
 
-    // gameState is null after close: render returns early and the last frame is kept
+    // The final state stays in the store: no redraw, no status overlay over the result
     expect(clearRectSpy).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('.status').text()).toBe('disconnected')
+    expect(wrapper.find('.status').exists()).toBe(false)
   })
 
   it('renders without error when no 2d context is available', async () => {
@@ -197,7 +232,7 @@ describe('GameCanvas', () => {
     mountCanvas()
 
     CapturingMock.instances[0]?.onmessage?.({ data: JSON.stringify(DETECTION_GAME_STATE) })
-    await nextTick()
+    await flushRender()
 
     expect(getContextSpy).toHaveBeenCalledWith('2d')
     expect(errorSpy).not.toHaveBeenCalled()

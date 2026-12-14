@@ -2,8 +2,11 @@ import asyncio
 import random
 
 from fastapi import FastAPI, WebSocket
+from pydantic import ValidationError
+from starlette.status import WS_1008_POLICY_VIOLATION
 from starlette.websockets import WebSocketDisconnect
 
+from api.scenario import ScenarioConfig
 from engine.entities import BlueDrone, BlueMothership, RedVessel
 from engine.grid import Grid
 from engine.red_behavior import InfiltrationZone, infiltration_zone_for
@@ -11,19 +14,17 @@ from engine.simulation import GameResult, Simulation
 
 app = FastAPI(title="Triton API")
 
-STEP_INTERVAL = 0.2  # seconds between turns
 
-
-def _new_game() -> Simulation:
-    """Create a fresh simulation with randomly placed entities."""
+def _new_game(config: ScenarioConfig) -> Simulation:
+    """Create a fresh simulation for `config` with randomly placed entities."""
     rng = random.Random()
-    grid = Grid()
+    grid = Grid(rows=config.grid_rows, cols=config.grid_cols)
 
     ms = BlueMothership(grid=grid, row=rng.randint(0, grid.rows - 1), col=rng.randint(2, 6))
 
     occupied = {(ms.row, ms.col)}
     drones: list[BlueDrone] = []
-    for _ in range(2):
+    for _ in range(config.drone_count):
         while True:
             row = max(0, min(grid.rows - 1, ms.row + rng.randint(-3, 3)))
             col = max(0, min(grid.cols - 1, ms.col + rng.randint(-3, 3)))
@@ -41,6 +42,11 @@ def _new_game() -> Simulation:
         drones=drones,
         red_vessel=vessel,
         rng=random.Random(),
+        max_turns=config.max_turns,
+        mothership_range=config.mothership_range,
+        drone_speed=config.drone_speed,
+        vessel_speed=config.vessel_speed,
+        sync_interval=config.sync_interval,
     )
 
 
@@ -73,12 +79,24 @@ async def health() -> dict[str, str]:
 
 @app.websocket("/ws/game")
 async def ws_game(websocket: WebSocket) -> None:
+    """Stream a game turn by turn. Query parameters set the scenario (see ScenarioConfig);
+    an invalid scenario gets an `invalid_scenario` message, then the socket closes with 1008."""
     await websocket.accept()
-    sim = _new_game()
+    try:
+        config = ScenarioConfig.model_validate(dict(websocket.query_params))
+    except ValidationError as exc:
+        details = [
+            {"field": ".".join(map(str, e["loc"])) or "scenario", "message": e["msg"]}
+            for e in exc.errors()
+        ]
+        await websocket.send_json({"error": "invalid_scenario", "details": details})
+        await websocket.close(code=WS_1008_POLICY_VIOLATION)
+        return
+    sim = _new_game(config)
     try:
         await websocket.send_json(sim.to_dict())
         while sim.result is GameResult.IN_PROGRESS:
-            await asyncio.sleep(STEP_INTERVAL)
+            await asyncio.sleep(config.step_interval)
             sim.move_drones()
             prev_row, prev_col = sim.vessel.row, sim.vessel.col
             sim.move_vessel()

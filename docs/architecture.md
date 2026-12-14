@@ -28,7 +28,8 @@ triton/
 │   ├── search_strategy.py         # Drone movement strategies
 │   └── simulation.py               # Turn loop, win-condition evaluation
 ├── api/
-│   └── main.py                # FastAPI app: /health, /ws/game
+│   ├── main.py                # FastAPI app: /health, /ws/game
+│   └── scenario.py            # Scenario parameters (ScenarioConfig)
 ├── frontend/
 │   └── src/
 │       ├── stores/game.ts      # Pinia store, WebSocket connection

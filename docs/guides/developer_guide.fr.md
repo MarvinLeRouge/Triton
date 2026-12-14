@@ -43,8 +43,30 @@ Voir [docs/architecture/](../architecture/) pour le détail par composant
   ```
 
   `result` vaut `in_progress`, `blue_wins`, ou `red_wins`. La connexion est
-  une `Simulation` par socket ; il n'y a pas encore de requête que le client
-  puisse renvoyer (contrôles de lecture prévus en Phase 7).
+  une `Simulation` par socket ; le client n'envoie rien une fois la partie
+  lancée.
+
+- Scénario : le client règle la partie avec des paramètres de requête
+  optionnels sur l'URL de connexion, par ex. `/ws/game?drone_count=4&grid_rows=30`.
+  Les paramètres absents gardent leur valeur par défaut.
+
+  | Paramètre | Défaut | Bornes |
+  |---|---|---|
+  | `grid_rows`, `grid_cols` | 50 | 20 à 100 |
+  | `drone_count` | 2 | 1 à 6 |
+  | `max_turns` | 200 | 10 à 1000 |
+  | `drone_speed` | 2 | 1 à 5 |
+  | `vessel_speed` | 1 | 1 à 3 |
+  | `mothership_range` | 5 | 1 à 20 |
+  | `sync_interval` | 10 | 1 à 50 |
+  | `step_interval` (secondes par tour) | 0,2 | 0,05 à 2 |
+
+  Chaque message transporte toute la carte de probabilité : `grid_rows *
+  grid_cols / step_interval` doit rester sous 50 000 cellules par seconde
+  (une grille 100x100 demande au moins 0,2 s par tour). Un paramètre invalide
+  ou inconnu reçoit un seul message,
+  `{"error": "invalid_scenario", "details": [{"field": ..., "message": ...}]}`,
+  puis le socket se ferme avec le code 1008.
 
 ## Brancher un nouvel algorithme
 

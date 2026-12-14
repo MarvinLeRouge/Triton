@@ -6,6 +6,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- Configure a game from websocket query parameters (FEAT-001)
+
+
 ### Documentation
 
 - Add Phase 7 design-decisions documentation task to the roadmap
