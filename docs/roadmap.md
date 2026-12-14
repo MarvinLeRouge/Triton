@@ -19,7 +19,7 @@
 
 ## 🚧 In progress
 
-- [ ] **Phase 7 - Polish & scenarios**: configuration, replayability, OWASP security audit, design pass, local/remote demo deployment, design decisions doc
+- [ ] **Phase 7 - Polish & scenarios**: split into tasks in Section 4
 
 ## Section 1 - Maintenance
 
@@ -47,3 +47,27 @@
 - [x] CI-004 - Leave the project itself out of the pip-audit export (--no-emit-project)
 - [x] CI-005 - Raise the coverage floor from 80% to 85% (gates and docs)
 - [x] CI-006 - Scan staged changes for secrets with gitleaks in the pre-commit hook
+
+## Section 4 - Phase 7: polish and scenarios
+
+### 7a - Configuration and replayability
+
+- [x] DOCS-003 - Split Phase 7 into tasks
+- [ ] FEAT-001 - Configurable scenario: validated parameters (grid, drone count, turn limit, speeds, ranges, sync interval, step interval) sent when the game opens, defaults unchanged, settings form in the frontend
+- [ ] FEAT-002 - Replay from a seed: one seed drives every random draw of a game, seed and scenario sent to the client and shown, "Replay" button, determinism test
+
+### 7b - Security
+
+- [ ] CHORE-006 - OWASP Top 10 audit of the API and the WebSocket (input validation, resource limits, headers), findings turned into FIX tasks
+
+### 7c - Design
+
+- [ ] FEAT-003 - Design pass on the frontend (layout, legend, readability of the probability map and of the entities)
+
+### 7d - Demo deployment
+
+- [ ] CHORE-007 - Remote demo deployment behind Traefik (deploy workflow, production environment files, operations docs)
+
+### 7e - Documentation
+
+- [ ] DOCS-004 - Design decisions document (sonar model, Bayesian map, search strategies, coordination), linked from the README
