@@ -33,6 +33,7 @@
 - [x] CI-001 - Run CI on the changelog bot PR so its auto-merge can complete
 - [x] CI-002 - Drop `--passWithNoTests` from the frontend CI test step
 - [x] FIX-003 - Patch the critical cross-spawn advisory (GHSA-ghv9-86vm-4v8m, command injection on Windows) in the frontend lockfile: cross-spawn 7.0.6 -> 7.1.2, lockfile only, the CI audit gate would fail every PR
+- [x] FIX-004 - Patch the filelock advisories failing the CI pip-audit gate (dev dependency via pre-commit): filelock 4.2.10 -> 4.6.0, lockfile only
 
 ## Section 2 - Documentation
 
