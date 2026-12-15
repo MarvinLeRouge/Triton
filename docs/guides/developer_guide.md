@@ -42,7 +42,29 @@ See [docs/architecture/](../architecture/) for a per-component breakdown
 
   `result` is one of `in_progress`, `blue_wins`, `red_wins`. The connection
   is one `Simulation` per socket; there is no request the client can send
-  back yet (playback controls are planned for Phase 7).
+  back once the game runs.
+
+- Scenario: the client sets the game with optional query parameters on the
+  connection URL, e.g. `/ws/game?drone_count=4&grid_rows=30`. Missing ones
+  keep their default.
+
+  | Parameter | Default | Bounds |
+  |---|---|---|
+  | `grid_rows`, `grid_cols` | 50 | 20 to 100 |
+  | `drone_count` | 2 | 1 to 6 |
+  | `max_turns` | 200 | 10 to 1000 |
+  | `drone_speed` | 2 | 1 to 5 |
+  | `vessel_speed` | 1 | 1 to 3 |
+  | `mothership_range` | 5 | 1 to 20 |
+  | `sync_interval` | 10 | 1 to 50 |
+  | `step_interval` (seconds per turn) | 0.2 | 0.05 to 2 |
+
+  Each frame carries the whole probability map, so `grid_rows * grid_cols /
+  step_interval` must stay under 50,000 cells per second (a 100x100 grid
+  needs at least 0.2 s per turn). An invalid or unknown parameter gets one
+  message,
+  `{"error": "invalid_scenario", "details": [{"field": ..., "message": ...}]}`,
+  then the socket closes with code 1008.
 
 ## Plugging in a new algorithm
 

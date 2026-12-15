@@ -10,18 +10,20 @@ messages WebSocket.
 
 | Fichier | Responsabilité |
 |---|---|
-| `src/App.vue` | Composant racine |
+| `src/App.vue` | Composant racine : lance une partie avec le scénario choisi dans le formulaire |
 | `src/stores/game.ts` | Store Pinia : porte la connexion WebSocket (`connect`/`disconnect`), le `ConnectionStatus`, et le dernier état de jeu reçu |
-| `src/components/GameCanvas.vue` | Rend l'état de jeu courant sur un `<canvas>` |
+| `src/components/ScenarioForm.vue` | Réglages du scénario (valeurs par défaut et bornes de `api/scenario.py`), affiche les erreurs renvoyées par le backend |
+| `src/components/GameCanvas.vue` | Rend l'état de jeu courant sur un `<canvas>` dimensionné selon la grille de la partie |
 | `src/components/canvas-helpers.ts` | Fonctions de dessin pures utilisées par `GameCanvas.vue` (grille, entités, cônes sonar, heatmap) |
 
 ## Client WebSocket
 
 `game.ts` ouvre `ws(s)://<host>/ws/game` (protocole choisi selon
-`window.location.protocol`), suit le statut de connexion via
+`window.location.protocol`) avec le scénario en paramètres de requête, suit le statut de connexion via
 `idle → connecting → connected → disconnected/error`, et stocke chaque
 payload `Simulation.to_dict()` reçu tel quel pour que `GameCanvas.vue` le
-rende. Il n'y a aucune logique de jeu côté client : chaque décision
+rende. Un message `invalid_scenario` passe le statut à `error` et remplit
+`scenarioErrors`. Il n'y a aucune logique de jeu côté client : chaque décision
 (mouvement, détection, condition de victoire) est calculée côté serveur.
 
 ## Notes de conception

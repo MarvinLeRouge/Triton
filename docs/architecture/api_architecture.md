@@ -11,7 +11,7 @@ state.
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness check |
-| `WS /ws/game` | Opens a new `Simulation` per connection, sends its serialized state (`Simulation.to_dict()`) on connect and after every subsequent turn, until the socket disconnects or the game ends |
+| `WS /ws/game` | Opens a new `Simulation` per connection, configured by optional query parameters (`ScenarioConfig`, see the developer guide), sends its serialized state (`Simulation.to_dict()`) on connect and after every subsequent turn, until the socket disconnects or the game ends |
 
 ## Live API reference
 
@@ -26,5 +26,8 @@ documented instead in the [developer guide](../guides/developer_guide.md).
 
 - One `Simulation` instance per WebSocket connection, no shared state
   across concurrent games, no persistence.
-- The turn loop runs server-side on a fixed interval (`STEP_INTERVAL`); the
-  frontend is a passive renderer of whatever state it receives.
+- The turn loop runs server-side, one turn every `step_interval` seconds
+  (scenario parameter, 0.2 by default); the frontend is a passive renderer of
+  whatever state it receives.
+- Scenario parameters are validated by a Pydantic model (`api/scenario.py`)
+  with bounds that keep the spawn rules and the frame size workable.

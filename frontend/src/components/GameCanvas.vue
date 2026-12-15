@@ -1,12 +1,12 @@
 <template>
   <div class="game-canvas-wrapper">
-    <canvas ref="canvasRef" :width="CANVAS_W" :height="CANVAS_H" class="game-canvas" />
+    <canvas ref="canvasRef" :width="canvasWidth" :height="canvasHeight" class="game-canvas" />
     <p v-if="!store.gameState" class="status">{{ store.status }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 
 import {
   cellToPixelX,
@@ -25,16 +25,19 @@ import {
 import { useGameStore } from '@/stores/game'
 
 const CELL_SIZE = 10
-const GRID_ROWS = 50
-const GRID_COLS = 50
-const CANVAS_W = GRID_COLS * CELL_SIZE
-const CANVAS_H = GRID_ROWS * CELL_SIZE
+const DEFAULT_GRID_SIZE = 50
 const CONE_HALF_ANGLE = 60
 const CONE_RANGE_PX = 8 * CELL_SIZE
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const store = useGameStore()
 const flashingDrones = ref(new Set<number>())
+
+// The grid size follows the scenario: the probability map has one cell per grid cell
+const gridRows = computed(() => store.gameState?.probability_map.length || DEFAULT_GRID_SIZE)
+const gridCols = computed(() => store.gameState?.probability_map[0]?.length || DEFAULT_GRID_SIZE)
+const canvasWidth = computed(() => gridCols.value * CELL_SIZE)
+const canvasHeight = computed(() => gridRows.value * CELL_SIZE)
 
 function render(): void {
   const canvas = canvasRef.value
@@ -47,9 +50,9 @@ function render(): void {
 
   flashingDrones.value = new Set(detection_events.map((e) => e.drone_idx))
 
-  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
+  ctx.clearRect(0, 0, canvasWidth.value, canvasHeight.value)
   drawHeatmap(ctx, probability_map, CELL_SIZE)
-  drawGrid(ctx, GRID_ROWS, GRID_COLS, CELL_SIZE)
+  drawGrid(ctx, gridRows.value, gridCols.value, CELL_SIZE)
 
   // Cones — rendered behind entities
   for (let i = 0; i < drones.length; i++) {
@@ -98,7 +101,11 @@ function render(): void {
   )
 }
 
-onMounted(() => store.connect())
 onUnmounted(() => store.disconnect())
-watch(() => store.gameState, render, { deep: true })
+// Wait for the DOM update: a new grid size resizes (and clears) the canvas before drawing
+watch(
+  () => store.gameState,
+  () => nextTick(render),
+  { deep: true },
+)
 </script>

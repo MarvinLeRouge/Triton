@@ -11,7 +11,7 @@ avancer une `Simulation` et d'en sérialiser l'état.
 | Endpoint | Rôle |
 |---|---|
 | `GET /health` | Vérification de disponibilité |
-| `WS /ws/game` | Ouvre une nouvelle `Simulation` par connexion, envoie son état sérialisé (`Simulation.to_dict()`) à la connexion puis après chaque tour, jusqu'à la déconnexion du socket ou la fin de partie |
+| `WS /ws/game` | Ouvre une nouvelle `Simulation` par connexion, configurée par des paramètres de requête optionnels (`ScenarioConfig`, voir le guide développeur), envoie son état sérialisé (`Simulation.to_dict()`) à la connexion puis après chaque tour, jusqu'à la déconnexion du socket ou la fin de partie |
 
 ## Référence API live
 
@@ -27,5 +27,9 @@ OpenAPI et est documenté à la place dans le
 
 - Une instance `Simulation` par connexion WebSocket, aucun état partagé
   entre parties concurrentes, aucune persistance.
-- La boucle de tour tourne côté serveur à intervalle fixe (`STEP_INTERVAL`) ;
-  le frontend n'est qu'un afficheur passif de l'état qu'il reçoit.
+- La boucle de tour tourne côté serveur, un tour toutes les `step_interval`
+  secondes (paramètre de scénario, 0,2 par défaut) ; le frontend n'est qu'un
+  afficheur passif de l'état qu'il reçoit.
+- Les paramètres de scénario sont validés par un modèle Pydantic
+  (`api/scenario.py`), avec des bornes qui gardent les règles d'apparition et
+  la taille des messages raisonnables.
