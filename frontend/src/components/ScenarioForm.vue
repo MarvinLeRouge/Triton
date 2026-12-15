@@ -1,5 +1,5 @@
 <template>
-  <form class="scenario-form" @submit.prevent="emit('start', { ...values })">
+  <form class="scenario-form" @submit.prevent="submit">
     <fieldset :disabled="disabled">
       <legend>Scenario</legend>
       <label v-for="field in FIELDS" :key="field.key">
@@ -14,6 +14,10 @@
           required
         />
       </label>
+      <label>
+        Seed (empty: random)
+        <input v-model.number="seed" type="number" name="seed" min="0" :max="MAX_SEED" step="1" />
+      </label>
       <button type="submit">Start</button>
     </fieldset>
     <ul v-if="errors.length" class="scenario-errors" role="alert">
@@ -27,11 +31,15 @@
  * Scenario settings shown before a game starts. Defaults and bounds mirror api/scenario.py,
  * which stays the authority: values it rejects come back as `errors`.
  */
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 
 import type { ScenarioErrorDetail, ScenarioParams } from '@/stores/game'
 
-type ScenarioKey = keyof ScenarioParams
+type ScenarioKey = Exclude<keyof ScenarioParams, 'seed'>
+type ScenarioValues = Required<Omit<ScenarioParams, 'seed'>>
+
+/** Largest seed the backend accepts (exact as a JavaScript number). */
+const MAX_SEED = Number.MAX_SAFE_INTEGER
 
 interface FieldSpec {
   key: ScenarioKey
@@ -55,11 +63,17 @@ const FIELDS: FieldSpec[] = [
 ]
 
 defineProps<{ disabled?: boolean; errors: ScenarioErrorDetail[] }>()
-const emit = defineEmits<{ start: [scenario: Required<ScenarioParams>] }>()
+const emit = defineEmits<{ start: [scenario: ScenarioParams] }>()
 
 const values = reactive(
-  Object.fromEntries(FIELDS.map((field) => [field.key, field.value])) as Required<ScenarioParams>,
+  Object.fromEntries(FIELDS.map((field) => [field.key, field.value])) as ScenarioValues,
 )
+// v-model.number leaves '' in an emptied field
+const seed = ref<number | ''>('')
+
+function submit(): void {
+  emit('start', seed.value === '' ? { ...values } : { ...values, seed: seed.value })
+}
 </script>
 
 <style scoped>

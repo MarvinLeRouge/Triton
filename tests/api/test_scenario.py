@@ -5,6 +5,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from api.main import _new_game, app
 from api.scenario import ScenarioConfig
+from engine.simulation import GameResult, Simulation
 
 
 @pytest.fixture
@@ -114,3 +115,61 @@ def test_websocket_names_cross_field_errors_after_the_scenario(client: TestClien
         message = ws.receive_json()
 
     assert [detail["field"] for detail in message["details"]] == ["scenario"]
+
+
+def _play(sim: Simulation, turns: int) -> list[dict[str, object]]:
+    frames = [sim.to_dict()]
+    for _ in range(turns):
+        if sim.result is not GameResult.IN_PROGRESS:
+            break
+        sim.move_drones()
+        prev = (sim.vessel.row, sim.vessel.col)
+        sim.move_vessel()
+        sim.notify_vessel_moved((sim.vessel.row, sim.vessel.col) != prev)
+        sim.advance()
+        frames.append(sim.to_dict())
+    return frames
+
+
+def test_same_seed_and_scenario_replay_the_same_game() -> None:
+    config = ScenarioConfig(drone_count=3, max_turns=60)
+
+    assert _play(_new_game(config, seed=1234), 60) == _play(_new_game(config, seed=1234), 60)
+
+
+def test_different_seeds_give_different_games() -> None:
+    config = ScenarioConfig(max_turns=30)
+
+    assert _play(_new_game(config, seed=1), 30) != _play(_new_game(config, seed=2), 30)
+
+
+def test_rejects_a_seed_outside_the_javascript_safe_range() -> None:
+    with pytest.raises(ValidationError):
+        ScenarioConfig(seed=-1)
+    with pytest.raises(ValidationError):
+        ScenarioConfig(seed=2**53)
+
+
+def test_first_frame_carries_the_scenario_and_the_given_seed(client: TestClient) -> None:
+    with client.websocket_connect("/ws/game?seed=42&drone_count=3&step_interval=0.05") as ws:
+        first = ws.receive_json()
+        second = ws.receive_json()
+
+    assert first["scenario"]["seed"] == 42
+    assert first["scenario"]["drone_count"] == 3
+    assert "scenario" not in second
+
+
+def test_a_seed_is_drawn_when_none_is_given(client: TestClient) -> None:
+    with client.websocket_connect("/ws/game") as ws:
+        seed = ws.receive_json()["scenario"]["seed"]
+
+    assert isinstance(seed, int) and 0 <= seed < 2**53
+
+
+def test_websocket_replays_a_game_from_its_seed(client: TestClient) -> None:
+    def frames() -> list[dict[str, object]]:
+        with client.websocket_connect("/ws/game?seed=7&step_interval=0.05") as ws:
+            return [ws.receive_json() for _ in range(4)]
+
+    assert frames() == frames()

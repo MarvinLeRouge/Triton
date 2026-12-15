@@ -60,6 +60,13 @@ Voir [docs/architecture/](../architecture/) pour le détail par composant
   | `mothership_range` | 5 | 1 à 20 |
   | `sync_interval` | 10 | 1 à 50 |
   | `step_interval` (secondes par tour) | 0,2 | 0,05 à 2 |
+  | `seed` | tirée au hasard | 0 à 2^53 - 1 |
+
+  Rejeu : le premier message porte aussi `scenario`, le jeu complet de
+  paramètres avec la graine utilisée. Ouvrir une partie avec les mêmes
+  paramètres et la même graine la rejoue tour pour tour (une seule graine
+  pilote tous les tirages : placement, changements de stratégie, détections
+  sonar).
 
   Chaque message transporte toute la carte de probabilité : `grid_rows *
   grid_cols / step_interval` doit rester sous 50 000 cellules par seconde

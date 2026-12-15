@@ -1,12 +1,13 @@
 import asyncio
 import random
+import secrets
 
 from fastapi import FastAPI, WebSocket
 from pydantic import ValidationError
 from starlette.status import WS_1008_POLICY_VIOLATION
 from starlette.websockets import WebSocketDisconnect
 
-from api.scenario import ScenarioConfig
+from api.scenario import MAX_SEED, ScenarioConfig
 from engine.entities import BlueDrone, BlueMothership, RedVessel
 from engine.grid import Grid
 from engine.red_behavior import InfiltrationZone, infiltration_zone_for
@@ -15,9 +16,14 @@ from engine.simulation import GameResult, Simulation
 app = FastAPI(title="Triton API")
 
 
-def _new_game(config: ScenarioConfig) -> Simulation:
-    """Create a fresh simulation for `config` with randomly placed entities."""
-    rng = random.Random()
+def _new_game(config: ScenarioConfig, seed: int | None = None) -> Simulation:
+    """Create a fresh simulation for `config` with randomly placed entities.
+
+    The same seed and config give the same game: the placement RNG is seeded with `seed`,
+    and the simulation RNG is seeded from it before any placement draw.
+    """
+    rng = random.Random(seed)
+    sim_rng = random.Random(rng.getrandbits(64))
     grid = Grid(rows=config.grid_rows, cols=config.grid_cols)
 
     ms = BlueMothership(grid=grid, row=rng.randint(0, grid.rows - 1), col=rng.randint(2, 6))
@@ -41,7 +47,7 @@ def _new_game(config: ScenarioConfig) -> Simulation:
         mothership=ms,
         drones=drones,
         red_vessel=vessel,
-        rng=random.Random(),
+        rng=sim_rng,
         max_turns=config.max_turns,
         mothership_range=config.mothership_range,
         drone_speed=config.drone_speed,
@@ -80,7 +86,8 @@ async def health() -> dict[str, str]:
 @app.websocket("/ws/game")
 async def ws_game(websocket: WebSocket) -> None:
     """Stream a game turn by turn. Query parameters set the scenario (see ScenarioConfig);
-    an invalid scenario gets an `invalid_scenario` message, then the socket closes with 1008."""
+    an invalid scenario gets an `invalid_scenario` message, then the socket closes with 1008.
+    The first frame also carries `scenario`: the full config and the seed that replays the game."""
     await websocket.accept()
     try:
         config = ScenarioConfig.model_validate(dict(websocket.query_params))
@@ -92,9 +99,13 @@ async def ws_game(websocket: WebSocket) -> None:
         await websocket.send_json({"error": "invalid_scenario", "details": details})
         await websocket.close(code=WS_1008_POLICY_VIOLATION)
         return
-    sim = _new_game(config)
+    seed = config.seed if config.seed is not None else secrets.randbelow(MAX_SEED + 1)
+    sim = _new_game(config, seed)
     try:
-        await websocket.send_json(sim.to_dict())
+        # The first frame says how to replay this game: same scenario, same seed
+        await websocket.send_json(
+            {**sim.to_dict(), "scenario": config.model_dump() | {"seed": seed}}
+        )
         while sim.result is GameResult.IN_PROGRESS:
             await asyncio.sleep(config.step_interval)
             sim.move_drones()

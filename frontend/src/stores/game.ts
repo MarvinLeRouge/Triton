@@ -31,6 +31,8 @@ export interface GameState {
   vessel: Position
   detection_events: DetectionEvent[]
   probability_map: number[][]
+  /** Only on the first frame: the full scenario and the seed that replays the game. */
+  scenario?: Required<ScenarioParams>
 }
 
 /** Scenario parameters accepted by the backend (api/scenario.py), all optional. */
@@ -44,6 +46,7 @@ export interface ScenarioParams {
   mothership_range?: number
   sync_interval?: number
   step_interval?: number
+  seed?: number
 }
 
 export interface ScenarioErrorDetail {
@@ -76,6 +79,8 @@ export const useGameStore = defineStore('game', () => {
   const status = ref<ConnectionStatus>('idle')
   const gameState = ref<GameState | null>(null)
   const scenarioErrors = ref<ScenarioErrorDetail[]>([])
+  /** Scenario of the current (or last) game, seed included: replaying it gives the same game. */
+  const currentScenario = ref<Required<ScenarioParams> | null>(null)
   let ws: WebSocket | null = null
 
   const isConnected = computed(() => status.value === 'connected')
@@ -89,6 +94,7 @@ export const useGameStore = defineStore('game', () => {
     status.value = 'connecting'
     scenarioErrors.value = []
     gameState.value = null
+    currentScenario.value = null
     const socket = new WebSocket(withScenario(url ?? buildWsUrl(), scenario))
     ws = socket
 
@@ -109,6 +115,7 @@ export const useGameStore = defineStore('game', () => {
         scenarioErrors.value = message.details
         return
       }
+      if (message.scenario) currentScenario.value = message.scenario
       gameState.value = message
     }
   }
@@ -117,5 +124,13 @@ export const useGameStore = defineStore('game', () => {
     ws?.close()
   }
 
-  return { status, gameState, scenarioErrors, isConnected, connect, disconnect }
+  return {
+    status,
+    gameState,
+    scenario: currentScenario,
+    scenarioErrors,
+    isConnected,
+    connect,
+    disconnect,
+  }
 })

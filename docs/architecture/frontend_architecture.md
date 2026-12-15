@@ -9,7 +9,7 @@ view), no backend logic: a passive renderer driven by WebSocket messages.
 
 | File | Responsibility |
 |---|---|
-| `src/App.vue` | Root component: starts a game with the scenario chosen in the form |
+| `src/App.vue` | Root component: starts a game with the scenario chosen in the form, shows its seed and replays it |
 | `src/stores/game.ts` | Pinia store: owns the WebSocket connection (`connect`/`disconnect`), `ConnectionStatus`, and the latest received game state |
 | `src/components/ScenarioForm.vue` | Scenario settings (defaults and bounds of `api/scenario.py`), lists the errors the backend returns |
 | `src/components/GameCanvas.vue` | Renders the current game state onto a `<canvas>` sized to the game grid |

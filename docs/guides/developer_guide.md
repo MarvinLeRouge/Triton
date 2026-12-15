@@ -58,6 +58,12 @@ See [docs/architecture/](../architecture/) for a per-component breakdown
   | `mothership_range` | 5 | 1 to 20 |
   | `sync_interval` | 10 | 1 to 50 |
   | `step_interval` (seconds per turn) | 0.2 | 0.05 to 2 |
+  | `seed` | drawn at random | 0 to 2^53 - 1 |
+
+  Replay: the first frame also carries `scenario`, the full parameter set
+  with the seed used. Opening a game with the same parameters and seed
+  replays it turn for turn (one seed drives every random draw: placement,
+  strategy switches, sonar rolls).
 
   Each frame carries the whole probability map, so `grid_rows * grid_cols /
   step_interval` must stay under 50,000 cells per second (a 100x100 grid

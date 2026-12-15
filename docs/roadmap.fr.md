@@ -55,7 +55,7 @@
 
 - [x] DOCS-003 - Découper la Phase 7 en tâches
 - [x] FEAT-001 - Scénario configurable : paramètres validés (grille, nombre de drones, limite de tours, vitesses, portées, intervalle de synchronisation, cadence) envoyés à l'ouverture de la partie, valeurs par défaut inchangées, formulaire de réglages dans le frontend
-- [ ] FEAT-002 - Rejeu par graine : une graine pilote tous les tirages aléatoires d'une partie, graine et scénario envoyés au client et affichés, bouton "Rejouer", test de déterminisme
+- [x] FEAT-002 - Rejeu par graine : une graine pilote tous les tirages aléatoires d'une partie, graine et scénario envoyés au client et affichés, bouton "Rejouer", test de déterminisme
 
 ### 7b - Sécurité
 
