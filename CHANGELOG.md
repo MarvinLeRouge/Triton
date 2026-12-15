@@ -75,6 +75,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Patch the critical cross-spawn advisory (FIX-003)
 
+- Patch the filelock advisories failing the ci pip-audit gate (FIX-004)
+
 
 ### Miscellaneous
 
