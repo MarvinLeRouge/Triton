@@ -34,11 +34,10 @@ Coverage thresholds (`codecov.yml`, blocking): project 85% (±2%), patch 90% (±
 
 ## Workflow
 
-1. Fork the repository and create a branch off `develop` (not `main`, which is
-   protected and only receives merges at the end of a completed phase).
+1. Fork the repository and create a branch off `main`.
 2. Make your change, with tests covering it.
 3. Commit following the convention below.
-4. Push and open a pull request against `develop`.
+4. Push and open a pull request against `main`.
 5. CI must pass before review.
 
 ## Branch naming
@@ -81,6 +80,12 @@ feat(backend/engine): add grid initialization
 fix(frontend/canvas): correct heatmap color scale
 docs(root): add CONTRIBUTING.md
 ```
+
+## Pull requests
+
+- Title: `type(scope): summary (TYPE-NNN)`, the Conventional Commits summary plus the roadmap task ID, 72 characters at most.
+- Description: the sections of `.github/pull_request_template.md`, in order: `Summary`, `After merge` (only when there are manual steps), `Test plan`.
+- One task per pull request.
 
 ## Code style
 

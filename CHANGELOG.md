@@ -183,6 +183,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Bump the minor-and-patch group across 1 directory with 11 updates
 
+- Adopt the standard pull request template (CHORE-008)
+
 
 ## [0.6.0] - 2026-08-13
 
