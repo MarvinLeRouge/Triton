@@ -35,6 +35,7 @@
 - [x] FIX-003 - Corriger l'avis critique cross-spawn (GHSA-ghv9-86vm-4v8m, injection de commande sous Windows) dans le lockfile frontend : cross-spawn 7.0.6 -> 7.1.2, lockfile seulement, la porte d'audit de la CI allait faire échouer chaque PR
 - [x] FIX-004 - Corriger les alertes filelock qui font échouer le contrôle pip-audit de la CI (dépendance de dev via pre-commit) : filelock 4.2.10 -> 4.6.0, lockfile uniquement
 - [x] CHORE-008 - Modèle de pull request standard et règle de titre de PR dans CONTRIBUTING
+- [x] CHORE-009 - Dependabot attend 7 jours avant de proposer une version tout juste publiée (`cooldown` sur chaque écosystème), contre les versions malveillantes ou instables reprises dès le premier jour ; les mises à jour de sécurité ne sont pas retardées
 
 ## Section 2 - Documentation
 
