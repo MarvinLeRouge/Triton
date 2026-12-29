@@ -67,6 +67,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Split phase 7 into tasks (DOCS-003)
 
+- Align introduction with the portfolio
+
 
 ### Fixed
 
