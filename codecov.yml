@@ -19,10 +19,12 @@ coverage:
 
 flags:
   backend:
+    carryforward: true
     paths:
       - engine/
       - api/
   frontend:
+    carryforward: true
     paths:
       - frontend/src/
 
