@@ -36,6 +36,7 @@
 - [x] FIX-004 - Patch the filelock advisories failing the CI pip-audit gate (dev dependency via pre-commit): filelock 4.2.10 -> 4.6.0, lockfile only
 - [x] CHORE-008 - Standard pull request template and PR title rule in CONTRIBUTING
 - [x] CHORE-009 - Dependabot waits 7 days before proposing a newly published version (`cooldown` on every ecosystem), against malicious or unstable releases pulled in on day one; security updates are not delayed
+- [x] FIX-005 - Carry forward the coverage of the part that CI did not run (Codecov flags), so its README badge no longer shows "unknown"
 
 ## Section 2 - Documentation
 

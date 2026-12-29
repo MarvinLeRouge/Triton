@@ -86,6 +86,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Patch the filelock advisories failing the ci pip-audit gate (FIX-004)
 
+- Carry forward coverage of the part CI did not run
+
 
 ### Miscellaneous
 
