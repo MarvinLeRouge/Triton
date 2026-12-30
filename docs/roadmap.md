@@ -43,6 +43,7 @@
 - [x] DOCS-001 - Correct the README and roadmap before the project sheet (stale badge, headings, domain vocabulary, em dashes)
 - [x] DOCS-002 - Warn about the frontend .env override and stale backend image in the README and operations docs
 - [x] DOCS-005 - Align the README introduction with the other portfolio projects (language menu, title, tagline, stack and quality badges, Concept)
+- [x] DOCS-006 - Align the README sections with the other portfolio projects (names, order, one pictogram per section) and correct the required Node.js version (26)
 
 ## Section 3 - Testing
 

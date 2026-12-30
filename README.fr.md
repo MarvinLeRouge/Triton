@@ -9,17 +9,40 @@
 ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-[![CI](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/Triton/actions)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml)
 [![Backend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/Triton?flag=backend&label=backend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/Triton)
 [![Frontend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/Triton?flag=frontend&label=frontend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/Triton)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/Triton?cacheSeconds=3600)](LICENSE)
 
-## Concept
+## 💡 Concept
 
 Triton (Tracking & Reconnaissance In Tactical Operations Network) est une simulation au tour par tour d'une opération de recherche sonar autonome menée par une flotte multi-drones. Guidée par une carte de probabilité bayésienne, la flotte tente de localiser et de suivre un navire ennemi évasif sur une grille discrétisée.
 
-## Concepts clés
+---
+
+## 🧱 Stack technique
+
+- **Moteur** : Python (NumPy)
+- **API** : FastAPI + WebSocket
+- **Frontend** : Vue 3 + Vite + Canvas API
+- **Infra** : Docker + Traefik
+
+---
+
+## 🏗️ Architecture
+
+```
+engine/      # Simulation en Python pur + NumPy, sans dépendance UI ou transport
+api/         # FastAPI : une simulation par connexion WebSocket, état envoyé à chaque tour
+frontend/    # Vue.js et Canvas : dessine l'état reçu, sans logique de jeu
+```
+
+Voir [docs/architecture.fr.md](docs/architecture.fr.md) pour la vue d'ensemble et le détail de chaque composant, et [docs/adr/](docs/adr/) pour les décisions de conception.
+
+---
+
+## 🧠 Concepts clés
 
 - **Probabilité de détection (POD)** : chaque drone porte un sonar conique dont la POD décroît exponentiellement avec la distance ([ADR-0002](docs/adr/0002-cone-shaped-sonar-pod-exponential-decay.md))
 - **Carte de recherche bayésienne** : après chaque balayage, la carte de probabilité est mise à jour par la règle de Bayes, puis diffusée entre deux balayages pour modéliser le déplacement de la cible ([ADR-0003](docs/adr/0003-bayesian-probability-map-temporal-diffusion.md))
@@ -27,24 +50,20 @@ Triton (Tracking & Reconnaissance In Tactical Operations Network) est une simula
 - **Machine à états de détection** : chaque drone passe par les états searching, signaling, confirming et tracking ([ADR-0004](docs/adr/0004-search-strategies-detection-state-machine.md)) ; sur un contact confirmé, la flotte se regroupe autour de lui ([ADR-0007](docs/adr/0007-fleet-regroup-minimum-spacing.md))
 - **Comportement ennemi adaptatif** : évasion, contournement, fuite ([ADR-0005](docs/adr/0005-red-evasion-infiltration-behavior.md))
 
-## Stack technique
+---
 
-- **Moteur** : Python (NumPy)
-- **API** : FastAPI + WebSocket
-- **Frontend** : Vue 3 + Vite + Canvas API
-- **Infra** : Docker + Traefik
-
-## Développement local
+## 🚀 Démarrage
 
 ### Prérequis
 
 - [uv](https://docs.astral.sh/uv/) : gestionnaire de paquets Python
-- Node.js ≥ 22
+- Node.js ≥ 26
 - Docker avec Compose v2 (`docker compose`)
 
 ### Backend
 
 ```bash
+git clone https://github.com/MarvinLeRouge/Triton.git && cd Triton
 uv sync
 uv run pytest              # tests
 uv run ruff check .        # lint
@@ -93,6 +112,8 @@ intelligence des drones, comportement Red, coordination multi-drones). La
 Phase 7 (finalisation & scénarios) est en cours. Voir
 [docs/roadmap.fr.md](docs/roadmap.fr.md) pour le détail phase par phase.
 
+---
+
 ## 📚 Documentation
 
 - [Feuille de route](docs/roadmap.fr.md)
@@ -104,3 +125,15 @@ Phase 7 (finalisation & scénarios) est en cours. Voir
 - [Guide développeur](docs/guides/developer_guide.fr.md)
 - [Registre des décisions d'architecture](docs/adr/)
 - [Contribuer](docs/i18n/fr/CONTRIBUTING.fr.md)
+
+---
+
+## 🤝 Contribuer
+
+Voir [CONTRIBUTING.fr.md](docs/i18n/fr/CONTRIBUTING.fr.md) pour l'installation, les conventions de branches et de commits, et le déroulé des pull requests.
+
+---
+
+## 📋 Licence
+
+Ce projet est sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
