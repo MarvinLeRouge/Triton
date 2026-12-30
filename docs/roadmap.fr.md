@@ -43,6 +43,7 @@
 - [x] DOCS-001 - Corriger le README et la feuille de route avant la fiche projet (badge figé, titres, vocabulaire du domaine, tirets cadratins)
 - [x] DOCS-002 - Signaler le piège du .env frontend et de l'image backend périmée dans le README et la doc d'exploitation
 - [x] DOCS-005 - Aligner l'introduction du README sur les autres projets du portfolio (menu de langue, titre, accroche, badges de stack et de qualité, Concept)
+- [x] DOCS-006 - Aligner les sections du README sur les autres projets du portfolio (noms, ordre, un pictogramme par section) et corriger la version de Node.js requise (26)
 
 ## Section 3 - Tests
 

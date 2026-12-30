@@ -9,17 +9,40 @@
 ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-[![CI](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/Triton/actions)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/Triton/actions/workflows/ci.yml)
 [![Backend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/Triton?flag=backend&label=backend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/Triton)
 [![Frontend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/Triton?flag=frontend&label=frontend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/Triton)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/Triton?cacheSeconds=3600)](LICENSE)
 
-## Concept
+## 💡 Concept
 
 Triton (Tracking & Reconnaissance In Tactical Operations Network) is a turn-based simulation of an autonomous multi-drone sonar search operation. A fleet of search drones, guided by a Bayesian probability map, attempts to locate and track an evasive enemy vessel across a discretized grid.
 
-## Key concepts
+---
+
+## 🧱 Tech stack
+
+- **Engine**: Python (NumPy)
+- **API**: FastAPI + WebSocket
+- **Frontend**: Vue 3 + Vite + Canvas API
+- **Infra**: Docker + Traefik
+
+---
+
+## 🏗️ Architecture
+
+```
+engine/      # Simulation in pure Python + NumPy, no UI or transport dependency
+api/         # FastAPI: one simulation per WebSocket connection, state sent every turn
+frontend/    # Vue.js and Canvas: draws the received state, no game logic
+```
+
+See [docs/architecture.md](docs/architecture.md) for the overview and the detail of each component, and [docs/adr/](docs/adr/) for the design decisions.
+
+---
+
+## 🧠 Key concepts
 
 - **Probability of detection (POD)**: each drone carries a cone-shaped sonar whose POD decays exponentially with distance ([ADR-0002](docs/adr/0002-cone-shaped-sonar-pod-exponential-decay.md))
 - **Bayesian search map**: after each sweep, the probability map is updated with Bayes' rule, then diffused between sweeps to model target movement ([ADR-0003](docs/adr/0003-bayesian-probability-map-temporal-diffusion.md))
@@ -27,24 +50,20 @@ Triton (Tracking & Reconnaissance In Tactical Operations Network) is a turn-base
 - **Detection state machine**: each drone moves through searching, signaling, confirming and tracking ([ADR-0004](docs/adr/0004-search-strategies-detection-state-machine.md)); on a confirmed contact, the fleet regroups around it ([ADR-0007](docs/adr/0007-fleet-regroup-minimum-spacing.md))
 - **Adaptive enemy behavior**: evasion, bypass, flight ([ADR-0005](docs/adr/0005-red-evasion-infiltration-behavior.md))
 
-## Stack
+---
 
-- **Engine**: Python (NumPy)
-- **API**: FastAPI + WebSocket
-- **Frontend**: Vue 3 + Vite + Canvas API
-- **Infra**: Docker + Traefik
-
-## Local Development
+## 🚀 Getting started
 
 ### Prerequisites
 
 - [uv](https://docs.astral.sh/uv/): Python package manager
-- Node.js ≥ 22
+- Node.js ≥ 26
 - Docker with Compose v2 (`docker compose`)
 
 ### Backend
 
 ```bash
+git clone https://github.com/MarvinLeRouge/Triton.git && cd Triton
 uv sync
 uv run pytest              # run tests
 uv run ruff check .        # lint
@@ -93,6 +112,8 @@ intelligence, Red behavior, multi-drone coordination). Phase 7 (polish &
 scenarios) is in progress. See [docs/roadmap.md](docs/roadmap.md) for the
 full phase-by-phase breakdown.
 
+---
+
 ## 📚 Documentation
 
 - [Roadmap](docs/roadmap.md)
@@ -104,3 +125,15 @@ full phase-by-phase breakdown.
 - [Developer guide](docs/guides/developer_guide.md)
 - [Architecture Decision Records](docs/adr/)
 - [Contributing](CONTRIBUTING.md)
+
+---
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the branch and commit conventions, and the pull request process.
+
+---
+
+## 📋 License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
